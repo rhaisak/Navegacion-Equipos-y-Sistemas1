@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Navegación, Equipos y Sistemas – Set 1</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f4f4;padding:20px}
+.container{max-width:1200px;margin:auto;background:#fff;padding:20px;border-radius:8px}
+h1{text-align:center}
+.question{margin-bottom:14px}
+.options button{display:block;width:100%;margin:4px 0;padding:10px;border:1px solid #ccc;border-radius:5px;cursor:pointer;background:#eee;text-align:left}
+.options button.correct{background:#c8f7c5;border-color:#2ecc71}
+.options button.wrong{background:#f7c5c5;border-color:#e74c3c}
+.explanation{font-size:.9em;margin-top:5px}
+#score{font-weight:bold;margin:15px 0}
+#final{display:none;text-align:center}
+#finish{background:#333;color:#fff;padding:10px 20px;border:none;border-radius:5px;cursor:pointer}
+</style>
+</head>
+
+<body>
+<div class="container">
+<h1>Navegación, Equipos y Sistemas – Test (50 preguntas)</h1>
+<div id="score">Aciertos: 0 | Errores: 0</div>
+<div id="quiz"></div>
+<button id="finish" onclick="finishTest()">Finalizar test</button>
+<div id="final"></div>
+</div>
+
+<script>
+const questions = [
+{q:"1. El Sistema de Navegación Aérea (SNA) se define como:",a:["Un conjunto técnico","Solo CNS","Un conjunto jurídico, organizativo, técnico y operativo","Un sistema de radioayudas"],c:2,e:"Definición OACI/ENAIRE."},
+{q:"2. El concepto CNS-ATM integra:",a:["Comunicaciones y navegación","Navegación y vigilancia","Comunicaciones, navegación y vigilancia al servicio del ATM","Solo ATM"],c:2,e:"Bloque CNS."},
+{q:"3. La función de posicionamiento consiste en:",a:["Dirigir la aeronave","Conocer la situación respecto a la ruta","Evitar conflictos","Mantener altitud"],c:1,e:"Función básica."},
+{q:"4. La función de guiado permite:",a:["Conocer posición","Dirigir la aeronave según la ruta","Detectar tráfico","Gestionar energía"],c:1,e:"Complementa al posicionamiento."},
+{q:"5. Las mayores exigencias de navegación se dan en:",a:["Ruta","Ascenso","Fases iniciales y finales","Crucero"],c:2,e:"Fases críticas."},
+
+{q:"6. La navegación visual depende principalmente de:",a:["Radioayudas","Satélites","Referencias externas","INS"],c:2,e:"Observación directa."},
+{q:"7. La navegación a estima utiliza:",a:["Posición GNSS","Tiempo, rumbo y velocidad","Radiales","Distancia DME"],c:1,e:"Principio básico."},
+{q:"8. El principal inconveniente de la navegación a estima es:",a:["Complejidad","Dependencia de satélites","Imprecisión acumulada","Alto coste"],c:2,e:"Error creciente."},
+{q:"9. La navegación radioeléctrica convencional se basa en:",a:["Trayectorias libres","Radioayudas terrestres","INS","GNSS"],c:1,e:"Red fija."},
+{q:"10. Una limitación clave de la navegación convencional es:",a:["Falta de precisión","Rigidez de rutas","Coste","Baja cobertura"],c:1,e:"Red de radioayudas."},
+
+{q:"11. La navegación de área (RNAV) permite:",a:["Volar solo sobre radioayudas","Trayectorias libres","Solo rutas rectas","Guiado vertical siempre"],c:1,e:"Trayectorias flexibles."},
+{q:"12. RNAV se diferencia de RNP porque:",a:["RNAV es más precisa","RNAV no exige vigilancia de performance","RNP no es PBN","RNAV es visual"],c:1,e:"Sin alerta a bordo."},
+{q:"13. RNP incluye obligatoriamente:",a:["Vigilancia y alerta de performance","GNSS","Guiado vertical","DME"],c:0,e:"Requisito clave."},
+{q:"14. El concepto PBN engloba:",a:["Solo RNAV","Solo RNP","RNAV y RNP","GNSS y INS"],c:2,e:"Marco OACI."},
+{q:"15. El valor “X” en RNAV X indica:",a:["Altitud","Precisión lateral en NM","Cobertura","Tipo de sistema"],c:1,e:"95% del tiempo."},
+
+{q:"16. RNAV 5 se utiliza principalmente en:",a:["Aproximación","Ruta continental","SID","Oceánica"],c:1,e:"Espacio aéreo continental."},
+{q:"17. RNP APCH se emplea en:",a:["Ruta","SID","Aproximaciones","Salida"],c:2,e:"Hasta RNP 0.3."},
+{q:"18. Un beneficio clave del PBN es:",a:["Mayor complejidad","Menor flexibilidad","Optimización del espacio aéreo","Más radioayudas"],c:2,e:"Eficiencia."},
+{q:"19. Un medio único de navegación debe cumplir:",a:["Exactitud e integridad","Exactitud e integridad únicamente","Exactitud, integridad, continuidad y disponibilidad","Solo disponibilidad"],c:2,e:"Cuatro requisitos."},
+{q:"20. Un medio suplementario:",a:["Es principal","Debe cumplir los cuatro requisitos","Apoya a un medio único","No tiene precisión"],c:2,e:"Uso combinado."},
+
+{q:"21. Los sistemas no autónomos terrestres incluyen:",a:["GNSS","INS","Radioayudas y visuales","Radar Doppler"],c:2,e:"Infraestructura en tierra."},
+{q:"22. El NDB proporciona:",a:["Distancia","Radial magnético","Rumbos","Posición GNSS"],c:2,e:"Guiado horizontal."},
+{q:"23. El equipo de a bordo del NDB es:",a:["RMI","ADF","CDI","OBS"],c:1,e:"Automatic Direction Finder."},
+{q:"24. Una limitación del NDB es:",a:["Alta precisión","Inmunidad atmosférica","Sensibilidad a interferencias","Corto alcance"],c:2,e:"LF/MF."},
+{q:"25. El VOR trabaja en banda:",a:["LF","MF","VHF","UHF"],c:2,e:"Muy alta frecuencia."},
+
+{q:"26. El VOR proporciona:",a:["Distancia","Radiales magnéticos","Altitud","Tiempo"],c:1,e:"Líneas de situación."},
+{q:"27. El CDI del VOR indica:",a:["Rumbo","Qué debe hacer el piloto","Distancia","Velocidad"],c:1,e:"Desviación lateral."},
+{q:"28. El indicador TO/FROM muestra:",a:["Radial","Rumbo","Sentido respecto a la estación","Distancia"],c:2,e:"Hacia o desde."},
+{q:"29. El alcance típico del VOR es:",a:["50 NM","100 NM","200 NM","500 NM"],c:2,e:"Corto–medio alcance."},
+{q:"30. El DME mide:",a:["Distancia horizontal","Distancia oblicua","Altitud","Rumbo"],c:1,e:"Slant range."},
+
+{q:"31. El DME funciona mediante:",a:["Fases","Tiempo ida y vuelta","Efecto Doppler","Diferencia angular"],c:1,e:"Interrogación-respuesta."},
+{q:"32. El DME por sí solo:",a:["Permite navegación completa","No da rumbos","Da posición","Sustituye GNSS"],c:1,e:"Solo distancia."},
+{q:"33. El ILS proporciona:",a:["Guiado horizontal","Guiado vertical","Guiado de precisión","Todas"],c:3,e:"LOC + GP."},
+{q:"34. El localizador del ILS trabaja en:",a:["UHF","VHF","MF","LF"],c:1,e:"VHF."},
+{q:"35. La senda de planeo del ILS trabaja en:",a:["VHF","UHF","MF","LF"],c:1,e:"UHF."},
+
+{q:"36. Las radiobalizas del ILS están:",a:["Obligatorias","En desuso","Siempre activas","Sustituidas por VOR"],c:1,e:"Reemplazadas por DME."},
+{q:"37. El PAPI indica:",a:["Alineación","Pendiente visual","Distancia","Altitud"],c:1,e:"Guía visual."},
+{q:"38. Todo rojo en PAPI indica:",a:["Correcto","Muy alto","Muy bajo","Fallo"],c:2,e:"Convención colores."},
+{q:"39. Los GNSS proporcionan:",a:["Solo posición","Posición y tiempo","Rumbo","Guiado vertical"],c:1,e:"Alta precisión."},
+{q:"40. Para posición GNSS se requieren al menos:",a:["2 satélites","3 satélites","4 satélites","5 satélites"],c:2,e:"Sincronización reloj."},
+
+{q:"41. El SBAS mejora GNSS mediante:",a:["Antenas VHF","Satélites GEO","INS","DME"],c:1,e:"Correcciones regionales."},
+{q:"42. EGNOS es un sistema:",a:["GBAS","ABAS","SBAS","INS"],c:2,e:"Europa."},
+{q:"43. El GBAS tiene cobertura:",a:["Global","Continental","Local","Oceánica"],c:2,e:"Área aeropuerto."},
+{q:"44. El ABAS se basa en:",a:["Infraestructura tierra","Satélites GEO","Sistemas de a bordo","Radar"],c:2,e:"Redundancia embarcada."},
+{q:"45. El INS es un sistema:",a:["No autónomo","Dependiente GNSS","Autónomo","Visual"],c:2,e:"Sin infraestructura externa."},
+
+{q:"46. El error del INS:",a:["Disminuye con el tiempo","Permanece constante","Crece con el tiempo","Es nulo"],c:2,e:"Deriva."},
+{q:"47. El radar primario (PSR) es:",a:["Cooperativo","No cooperativo","Dependiente","Embarcado"],c:1,e:"No requiere transpondedor."},
+{q:"48. El radar secundario (SSR) requiere:",a:["INS","ADF","Transpondedor","GNSS"],c:2,e:"Sistema cooperativo."},
+{q:"49. El ADS es vigilancia:",a:["Independiente","No cooperativa","Dependiente","Primaria"],c:2,e:"Generada a bordo."},
+{q:"50. ADS-B se caracteriza por:",a:["Contrato","Radiodifusión","Interrogación","Radar"],c:1,e:"Broadcast."}
+];
+
+let score=0, errors=0;
+const quiz=document.getElementById("quiz");
+
+questions.forEach(q=>{
+const div=document.createElement("div");
+div.className="question";
+div.innerHTML=`<p><b>${q.q}</b></p>`;
+const opts=document.createElement("div");
+opts.className="options";
+q.a.forEach((opt,j)=>{
+const b=document.createElement("button");
+b.innerText=String.fromCharCode(97+j)+") "+opt;
+b.onclick=()=>{
+if(b.classList.contains("correct")||b.classList.contains("wrong")) return;
+if(j===q.c){ b.classList.add("correct"); score++; }
+else{ b.classList.add("wrong"); errors++; opts.children[q.c].classList.add("correct"); }
+document.getElementById("score").innerText=`Aciertos: ${score} | Errores: ${errors}`;
+const exp=document.createElement("div");
+exp.className="explanation";
+exp.innerText=q.e;
+div.appendChild(exp);
+};
+opts.appendChild(b);
+});
+div.appendChild(opts);
+quiz.appendChild(div);
+});
+
+function finishTest(){
+const nota=Math.max(0, score - errors*0.33).toFixed(2);
+const final=document.getElementById("final");
+final.style.display="block";
+final.innerHTML=`<h2>Resultado final</h2><p><b>${nota} / 50</b></p><p><b>${nota>=25?"APROBADO":"SUSPENSO"}</b></p>`;
+}
+</script>
+</body>
+</html>
